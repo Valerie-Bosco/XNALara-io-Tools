@@ -151,7 +151,7 @@ class ArmatureBonesConnect_Op(bpy.types.Operator):
     bl_description = "Set Bones Connection"
     bl_options = {"PRESET"}
 
-    connectBones: bpy.props.BoolProperty()  # type:ignore
+    connectBones: bpy.props.BoolProperty()  # type: ignore
 
     @classmethod
     def poll(cls, context):

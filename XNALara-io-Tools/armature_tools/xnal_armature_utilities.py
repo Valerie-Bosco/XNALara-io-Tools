@@ -9,40 +9,29 @@ xnal_model_bone_names = []
 
 
 def SET_ArmatureBonesVisibility(
-    armature_objects: list[bpy.types.Object],
-    visibility_target=["ALL"],
-    visibility: bool = False,
+        armature_objects: list[bpy.types.Object],
+        visibility_target=["ALL"],
+        visibility: bool = False,
 ):
     for armature_object in armature_objects:
-        XNA_SET_BoneVisibility(
+        SET_BoneVisibility(
             armature_object, armature_object.data.bones, visibility_target, visibility
         )
 
 
 def SET_ArmatureCollectionVisibility(
-    armature_objects: list[bpy.types.Object], visibility=True
+        armature_objects: list[bpy.types.Object], visibility=True
 ):
     for armature_object in armature_objects:
         for collection in armature_object.data.collections:
             collection.is_visible = True
 
 
-def create_armature_object(name: str = "Armature") -> bpy.types.Object:
-    armature_data = bpy.data.armatures.new(name)
-    armature_data.display_type = "STICK"
-    armature_object = bpy.data.objects.new(name, armature_data)
-    return armature_object
-
-
-def XnaL_AddRegisterBoneName(name: str):
-    xnal_model_bone_names.append(name)
-
-
-def XNA_SET_BoneVisibility(
-    armature_object: bpy.types.Object,
-    bone: Iterable[str],
-    visibility_target=["ALL"],
-    visibility: bool = False,
+def SET_BoneVisibility(
+        armature_object: bpy.types.Object,
+        bone: Iterable[str],
+        visibility_target=["ALL"],
+        visibility: bool = False,
 ):
     """
     visibility_target: ["ALL"] \n
@@ -104,7 +93,18 @@ def XNA_SET_BoneVisibility(
                         bone.hide = visibility
 
 
-def XnaL_GetBoneNameByIndex(index: int):
+def ADD_CreateArmatureObject(name: str = "Armature") -> bpy.types.Object:
+    armature_data = bpy.data.armatures.new(name)
+    armature_data.display_type = "STICK"
+    armature_object = bpy.data.objects.new(name, armature_data)
+    return armature_object
+
+
+def ADD_RegisterBoneName(name: str):
+    xnal_model_bone_names.append(name)
+
+
+def GET_BoneNameByIndex(index: int):
     try:
         return xnal_model_bone_names[index]
     except Exception as error:
@@ -112,8 +112,8 @@ def XnaL_GetBoneNameByIndex(index: int):
         return None
 
 
-def XnaL_CreateBoneCollection(
-    armature_object: bpy.types.Object, mesh_object: bpy.types.Object
+def ADD_BoneCollection(
+        armature_object: bpy.types.Object, mesh_object: bpy.types.Object
 ):
     print(armature_object.type)
 

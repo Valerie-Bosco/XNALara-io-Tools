@@ -15,11 +15,11 @@ from . import (
     xps_types,
 )
 from .armature_tools.xnal_armature_utilities import (
-    XNA_SET_BoneVisibility,
-    XnaL_AddRegisterBoneName,
-    XnaL_CreateBoneCollection,
-    XnaL_GetBoneNameByIndex,
-    create_armature_object,
+    ADD_BoneCollection,
+    ADD_CreateArmatureObject,
+    ADD_RegisterBoneName,
+    GET_BoneNameByIndex,
+    SET_BoneVisibility,
 )
 from .utils.mesh_utilities import create_split_normals
 
@@ -154,7 +154,7 @@ def xpsImport():
     xps_model_collection.children.link(xps_model_optional_objects_collection)
 
     # region import armature
-    armature_object = create_armature_object()
+    armature_object = ADD_CreateArmatureObject()
     if armature_object is not None:
         linkToCollection(xps_model_collection, armature_object)
         XnaL_ImportModelBones(bpy.context, armature_object)
@@ -185,7 +185,7 @@ def xpsImport():
         else:
             for mesh_object in mesh_objects:
                 if (
-                    mesh_object.name in xps_model_optional_objects_collection.objects
+                        mesh_object.name in xps_model_optional_objects_collection.objects
                 ) and (mesh_object.name in xps_model_collection.objects):
                     xps_model_collection.objects.unlink(mesh_object)
     else:
@@ -236,7 +236,7 @@ def connectEditBones(editBones, connectBones):
 
 def XNA_BoneHideUnused(armature_objects: Iterable[bpy.types.Object]):
     for armature_object in armature_objects:
-        XNA_SET_BoneVisibility(
+        SET_BoneVisibility(
             armature_object,
             [
                 bone.name
@@ -257,13 +257,13 @@ def hideBonesByVertexGroup(armature_objects: Iterable[bpy.types.Object]):
                 children_object
                 for children_object in armature_object.children
                 if children_object is not None
-                and children_object.type == "MESH"
-                and [
-                    True
-                    for modifier in children_object.modifiers
-                    if modifier.type == "ARMATURE"
-                    and modifier.object == armature_object
-                ]
+                   and children_object.type == "MESH"
+                   and [
+                       True
+                       for modifier in children_object.modifiers
+                       if modifier.type == "ARMATURE"
+                          and modifier.object == armature_object
+                   ]
             ]
 
         vertex_groups = set(
@@ -285,7 +285,7 @@ def hideBonesByVertexGroup(armature_objects: Iterable[bpy.types.Object]):
 
 
 def XNA_BoneChainHideRecurse(
-    armature_object: bpy.types.Object, bone: bpy.types.Bone, vertex_group: Iterable[str]
+        armature_object: bpy.types.Object, bone: bpy.types.Bone, vertex_group: Iterable[str]
 ):
     _visible_child = False
     for childBone in bone.children:
@@ -296,7 +296,7 @@ def XNA_BoneChainHideRecurse(
 
     visible_chain = bone.name in vertex_group or _visible_child
     if visible_chain == False:
-        XNA_SET_BoneVisibility(armature_object, [bone.name], ["ALL"], False)
+        SET_BoneVisibility(armature_object, [bone.name], ["ALL"], False)
     return visible_chain
 
 
@@ -328,14 +328,14 @@ def renameBonesUsingDict(armatureObj, boneDict):
 
 
 def XnaL_ImportModelBones(
-    context: bpy.types.Context, armature_object: bpy.types.Object
+        context: bpy.types.Context, armature_object: bpy.types.Object
 ):
     xps_bones = xpsData.bones
 
     if (
-        (armature_object is not None)
-        and (armature_object.data is not None)
-        and (armature_object.type == "ARMATURE")
+            (armature_object is not None)
+            and (armature_object.data is not None)
+            and (armature_object.type == "ARMATURE")
     ):
         armature: bpy.types.Armature = armature_object.data
 
@@ -345,7 +345,7 @@ def XnaL_ImportModelBones(
         xps_bone: xps_types.XpsBone
         for xps_bone in xps_bones:
             editBone = armature.edit_bones.new(xps_bone.name)
-            XnaL_AddRegisterBoneName(editBone.name)
+            ADD_RegisterBoneName(editBone.name)
 
             transformedBone = coordTransform(xps_bone.co)
             editBone.head = Vector(transformedBone)
@@ -581,9 +581,9 @@ def importMesh(armature_object, meshInfo):
 
             if useSeams:
                 if (
-                    mergedVertList[v1New].merged
-                    or mergedVertList[v2New].merged
-                    or mergedVertList[v3New].merged
+                        mergedVertList[v1New].merged
+                        or mergedVertList[v2New].merged
+                        or mergedVertList[v3New].merged
                 ):
                     findMergedEdges(
                         seamEdgesDict,
@@ -646,7 +646,7 @@ def importMesh(armature_object, meshInfo):
         makeVertexGroups(mesh_object, vertices)
 
         if (armature_object is not None) and (mesh_object is not None):
-            XnaL_CreateBoneCollection(armature_object, mesh_object)
+            ADD_BoneCollection(armature_object, mesh_object)
 
         # import custom normals
         b_import_vertex_normals = xpsSettings.importNormals
@@ -689,7 +689,7 @@ def findMergedEdges(seamEdgesDict, vertexDict, mergedVertList, mergedVertices, o
 
 
 def findMergedVert(
-    seamEdgesDict, vertexDict, mergedVertList, mergedVertices, oldFace, mergedVert
+        seamEdgesDict, vertexDict, mergedVertList, mergedVertices, oldFace, mergedVert
 ):
     v1Old = oldFace[0]
     v2Old = oldFace[1]
@@ -772,7 +772,7 @@ def assignVertexGroup(vert, armature, mesh_ob):
         vertexWeight = vertBoneWeight.weight
         if vertexWeight != 0:
             # use original index to get current bone name in blender
-            boneName = XnaL_GetBoneNameByIndex(boneIdx)
+            boneName = GET_BoneNameByIndex(boneIdx)
             if boneName:
                 vertGroup = mesh_ob.vertex_groups.get(boneName)
                 if not vertGroup:

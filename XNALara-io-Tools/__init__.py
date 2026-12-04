@@ -9,7 +9,7 @@ bl_info = {
     "name": "XNALara-io-Tools",
     "author": "Valerie Bosco[House Arhal], johnzero7[Original Developer]",
     "description": "Import-Export for XNALara/XPS files",
-    "version": (1, 4, 4),
+    "version": (1, 4, 6),
     "blender": (3, 6, 0),
     "category": "Import-Export",
     "location": "File > Import-Export > XNALara/XPS",
