@@ -2,6 +2,7 @@ import bpy
 
 from .XPS_Import import Import_Xps_Model_Op
 from .armature_tools import xnal_armature_operators
+from .modules.ALXCompatibilityLayer.ALXCompatibilityLayer import UILayout
 from .xps_tools import Export_Xps_Model_Op, Export_Xps_Pose_Op, Import_Xps_Pose_Op
 
 
@@ -73,10 +74,10 @@ class XNAL_PT_ObjectPanel(XNAL_RootPanel, bpy.types.Panel):
                     o_b.operator(Export_Xps_Pose_Op.bl_idname, text="", icon="EXPORT")
 
                 if 350 > _width >= 265:
-                    layout.separator(type="SPACE")
-                    layout.separator(type="SPACE")
+                    UILayout.separator(layout, type="SPACE")
+                    UILayout.separator(layout, type="SPACE")
 
-                layout.separator(type="LINE")
+                UILayout.separator(layout, type="LINE")
 
                 layout.operator(
                     xnal_armature_operators.XNAL_OT_WoW_Item_Split.bl_idname,
@@ -111,7 +112,6 @@ def xnal_bone_panel(layout: bpy.types.UILayout):
     r = c.row(align=True)
     r.operator("xps_tools.bones_show_all", text="Show All")
 
-    # col.separator()
     col = layout.column()
 
     col.label(text="BoneDict:")
@@ -123,7 +123,6 @@ def xnal_bone_panel(layout: bpy.types.UILayout):
     r = c.row(align=True)
     r.operator("xps_tools.bones_dictionary_restore_name", text="Restore Names")
 
-    # col.separator()
     col = layout.column()
 
     col.label(text="Rename Bones:")
@@ -155,7 +154,6 @@ def xnal_animation_panel(layout: bpy.types.UILayout):
     r = c.row(align=True)
     r.operator("xps_tools.import_poses_to_keyframes", text="Poses to Keyframes")
 
-    # col.separator()
     col = layout.column()
 
     col.label(text="Export:")
